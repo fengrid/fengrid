@@ -162,7 +162,7 @@
 <div class="top">
   <div class="wrap">
     <h1 class="wordmark">fen<span class="wm-grid">grid</span></h1>
-    <a class="ver" href="https://github.com/fengrid/fengrid/releases">v0.3.1</a>
+    <a class="ver" href="https://github.com/fengrid/fengrid">v1.0-rc1 · Qt 6</a>
     <span class="spacer"></span>
     <a class="mono-link" href="https://github.com/fengrid/fengrid">github.com/fengrid/fengrid</a>
   </div>
@@ -174,13 +174,13 @@
     <p class="lede"><b>fengrid</b> is the UI asset explorer: it turns everything on your
     machine into a grid. Icons, fonts, code snippets, color palettes — every
     frontend asset you own, laid out, searchable, and inspectable on one
-    local page. No cloud, no account, no build step. Every card is a window:
+    local page. No cloud, no account — a native desktop app (Qt&nbsp;6).
+    Every card is a window:
     tap one and you're through the glass — variants, dimensions, path,
     export.</p>
     <div class="cta">
-      <a class="btn primary" href="https://github.com/fengrid/fengrid/releases">Download release</a>
+      <a class="btn primary" href="https://github.com/fengrid/fengrid/blob/v1.0.0-rc1-testing/QUICKSTART.md">Quickstart</a>
       <a class="btn" href="https://github.com/fengrid/fengrid#readme">README</a>
-      <a class="btn" href="https://github.com/fengrid/fengrid/blob/main/QUICKSTART.md">Quickstart</a>
     </div>
     <div class="cmd" id="install">
       <div class="tabs" role="tablist" aria-label="Installation platform">
@@ -190,16 +190,16 @@
         <span class="detect" id="cmd-detect">detected automatically</span>
       </div>
       <div class="pane active" role="tabpanel" id="pane-linux" aria-labelledby="tab-linux">
-        <code>git clone <b>https://github.com/fengrid/fengrid.git</b> &amp;&amp; cd fengrid &amp;&amp; bash install.sh</code>
-        <p class="note">Scans your installed theme folders (e.g. <code>/usr/share/icons</code>) and offers to add more; asks before anything it changes, needs no sudo.</p>
+        <code>git clone <b>https://github.com/fengrid/fengrid.git</b> &amp;&amp; cd fengrid/qt &amp;&amp; uv sync --no-dev &amp;&amp; uv run python -m fengrid</code>
+        <p class="note">Runs from source; install <a href="https://docs.astral.sh/uv/getting-started/installation/"><code>uv</code></a> first. The first launch shows setup: pick the folders to index — nothing is indexed until you choose.</p>
       </div>
       <div class="pane" role="tabpanel" id="pane-macos" aria-labelledby="tab-macos">
-        <code>git clone <b>https://github.com/fengrid/fengrid.git</b> &amp;&amp; cd fengrid &amp;&amp; bash install.sh</code>
-        <p class="note">Same installer as Linux. macOS <code>.icns</code> system icons are converted with the built-in <code>sips</code> tool; CoreTypes icons are picked up automatically. No sudo.</p>
+        <code>git clone <b>https://github.com/fengrid/fengrid.git</b> &amp;&amp; cd fengrid/qt &amp;&amp; uv sync --no-dev &amp;&amp; uv run python -m fengrid</code>
+        <p class="note">Same as Linux; install <code>uv</code> first (<code>curl -LsSf https://astral.sh/uv/install.sh | sh</code>). The old <code>install.sh</code> script is retired with the 0.x web app.</p>
       </div>
       <div class="pane" role="tabpanel" id="pane-windows" aria-labelledby="tab-windows">
-        <code>git clone <b>https://github.com/fengrid/fengrid.git</b> ; cd fengrid ; powershell -ExecutionPolicy Bypass -File install.ps1</code>
-        <p class="note">The execution-policy bypass applies to the installer process only. You pick which folders of <code>.png</code> / <code>.svg</code> / <code>.ico</code> files to browse; nothing is installed system-wide.</p>
+        <code>git clone <b>https://github.com/fengrid/fengrid.git</b> ; cd fengrid/qt ; uv sync --no-dev ; uv run python -m fengrid</code>
+        <p class="note">Run in PowerShell or cmd; install <a href="https://docs.astral.sh/uv/getting-started/installation/"><code>uv</code></a> first (native Windows x64 wheels). The old <code>install.ps1</code> script is retired with the 0.x web app.</p>
       </div>
     </div>
 
@@ -216,14 +216,12 @@
       <li><span class="k">Import icon sets</span><span class="d">Pull sets from a local folder, a zip archive, a git repository or archive URL, or browse 200+ open-source icon sets with licenses shown. Imported sets are scanned for metadata automatically.</span></li>
       <li><span class="k">Size slider</span><span class="d">Snaps to standard icon sizes — 16 through 256.</span></li>
       <li><span class="k">Search &amp; filter</span><span class="d">By name and your own tags, source folder (with counts), context, file type, and color vs. monochrome.</span></li>
-      <li><span class="k">Tags &amp; collections</span><span class="d">Define your own tags and collections, then filter and search by them. Saved per-browser.</span></li>
-      <li><span class="k">Hover / tap inspector</span><span class="d">Name, theme, context, true pixel dimensions, every size variant, file size, colorspace, color count, full path — tap works on phones.</span></li>
-      <li><span class="k">Export</span><span class="d">Download any icon as PNG, JPEG, WebP, ICO, PDF and more, at any size — ImageMagick does the conversion when served over the LAN.</span></li>
+      <li><span class="k">Tags &amp; collections</span><span class="d">Define your own tags and collections, then filter and search by them. Saved in the local library database.</span></li>
+      <li><span class="k">Hover / tap inspector</span><span class="d">Name, theme, context, true pixel dimensions, every size variant, file size, colorspace, color count, full path.</span></li>
+      <li><span class="k">Export</span><span class="d">Download any icon as PNG, JPEG, WebP, ICO, PDF and more, at any size.</span></li>
       <li><span class="k">One-click copy</span><span class="d">Corner button on every card copies the icon's name.</span></li>
-      <li><span class="k">QR webshare</span><span class="d">Optional local webserver; scan a QR code to browse the showcase on your phone over the LAN.</span></li>
-      <li><span class="k">Mobile layout</span><span class="d">Responsive controls, swipeable filter chips, big touch targets, one-tap control collapse for a full-page grid.</span></li>
       <li><span class="k">Not a CSS framework</span><span class="d">fengrid is a grid of your assets — an explorer, not a grid-layout generator.</span></li>
-      <li><span class="k">Fully local</span><span class="d">Self-hosted fonts, no CDN, no framework. Works offline over file://.</span></li>
+      <li><span class="k">Fully local</span><span class="d">Self-hosted fonts, no CDN, no framework. The library is a local SQLite database.</span></li>
     </ul>
   </section>
 
