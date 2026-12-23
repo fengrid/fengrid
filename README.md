@@ -63,11 +63,8 @@ code as `[[ slug ]]`, `[[ GUID ]]` or `[[ kind/library/collection/name ]]`.
 
 ## Install
 
-**From a release bundle** (recommended): download
-`fengrid-prod-linux-x64.tar.gz` (or arm64 / macOS / Windows artifacts)
-from the releases page, unpack, and run the `fengrid` binary.
-
-**From source:**
+**From source** (the supported install today — v1.0 release bundles are
+not yet published on the releases page):
 
 ```bash
 git clone https://github.com/fengrid/fengrid.git
@@ -75,6 +72,11 @@ cd fengrid/qt
 uv sync --no-dev              # frozen env from the committed uv.lock
 uv run python -m fengrid
 ```
+
+Windows x64 works the same way (`;` separators in PowerShell) — uv and
+PySide6 ship native Windows x64 wheels. (Archives from the v0.3.1 era
+contain the retired 0.x web app and its `install.sh`/`install.ps1`
+installers; those scripts no longer exist in this repo.)
 
 (uv first: `curl -LsSf https://astral.sh/uv/install.sh | sh` on Linux/macOS
 or the installer at https://docs.astral.sh/uv/getting-started/installation/;

@@ -4,17 +4,23 @@ Get Fengrid running in about two minutes — on Linux, macOS or Windows.
 
 ## 1. Get it
 
-**From a release** (recommended): grab
-`fengrid-prod-linux-x64.tar.gz` (or arm64 / macOS / Windows) from the
-releases page, unpack, and run the `fengrid` binary inside.
-
-**From source:**
+**From source** (the supported install today):
 
 ```bash
 git clone https://github.com/fengrid/fengrid.git
 cd fengrid/qt
 uv sync --no-dev         # frozen env from the committed uv.lock
 ```
+
+Windows: use the PowerShell/`cmd` equivalent
+(`git clone … ; cd fengrid/qt ; uv sync --no-dev`) — uv and PySide6 both
+have native Windows x64 wheels.
+
+**From a release bundle:** v1.0 binaries are built by CI but not yet
+published on the releases page — until a v1.0 release ships, the source
+install above is the way to run Fengrid. (Archives from the v0.3.1 era
+contain the retired 0.x web app and its `install.sh`/`install.ps1`
+installers; those no longer exist in this repo.)
 
 (Install uv first: `curl -LsSf https://astral.sh/uv/install.sh | sh` on
 Linux/macOS, or the installer at
