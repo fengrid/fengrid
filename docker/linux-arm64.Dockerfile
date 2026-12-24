@@ -2,8 +2,8 @@
 #
 # Fengrid Linux builder — linux-arm64 (aarch64).
 #
-# Twin file: linux-x64.Dockerfile (byte-identical except this header —
-# documented in docker/README.md; keep in sync).
+# Twin file: linux-x64.Dockerfile (identical except this header and the
+# BASE default — see below; documented in docker/README.md).
 #
 # Builds natively on the arch-tagged runner: --platform selects the variant,
 # no QEMU emulation is involved. Output (via the artifact stage) is the
@@ -15,9 +15,12 @@
 #     -f docker/linux-arm64.Dockerfile \
 #     --output type=local,dest=dist/linux-arm64 .
 #
-# DRAFT (2026-10-18): not yet executed — validate the WebEngine runtime lib
-# list on the first real run (see docker/README.md).
-ARG BASE=ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+# BASE differs from the x64 twin: PySide6 publishes aarch64 Linux wheels as
+# manylinux_2_39 ONLY (the x86_64 wheel is manylinux_2_28), so the builder
+# needs glibc >= 2.39 — Debian trixie (2.41) instead of bookworm (2.36).
+# Consequence: the produced bundle also requires glibc >= 2.39 at runtime;
+# that floor is inherent to the PySide6 arm64 wheel, whatever the builder.
+ARG BASE=ghcr.io/astral-sh/uv:python3.12-trixie-slim
 FROM ${BASE} AS build
 ARG VARIANT=prod
 # forwarded from build-docker-linux.sh (FENGRID_SMOKE knob) — without
