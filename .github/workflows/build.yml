@@ -17,7 +17,7 @@
 #   - windows-x64: windows-latest, native PowerShell script.
 #   - macos-arm64: macos-latest (Apple silicon), native script — Docker
 #     cannot host macOS images (Apple EULA).
-#   - macos-x64: macos-13 (last Intel hosted image), native script.
+#   - macos-x64: macos-15-intel (current Intel hosted image), native script.
 #   - windows-arm64: NOT BUILT — PySide6 publishes no windows-arm64 wheels
 #     (verified 2026-10-18); the wheel probe fails fast by design. A hosted
 #     row would only burn a run to fail.
@@ -61,7 +61,7 @@ jobs:
             runs-on: windows-latest
             artifact-path: qt/dist/
           - target: macos-x64
-            runs-on: macos-13
+            runs-on: macos-15-intel
             artifact-path: qt/dist/
           - target: macos-arm64
             runs-on: macos-latest
@@ -120,7 +120,7 @@ jobs:
             runs-on: windows-latest
             artifact-path: qt/dist/
           - target: macos-x64
-            runs-on: macos-13
+            runs-on: macos-15-intel
             artifact-path: qt/dist/
           - target: macos-arm64
             runs-on: macos-latest
