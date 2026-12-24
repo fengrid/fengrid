@@ -53,14 +53,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       libxcb-shape0 libxcb-cursor0 libxcb-icccm4 libxcb-util1 \
       libgbm1 libasound2 libpulse0 libpango-1.0-0 libcairo2 \
       libfontconfig1 libdbus-1-3 libegl1 libgl1 libglib2.0-0 \
-      libevent-2.1-7t64 \
+      libevent-2.1-7t64 libwebp7 libwebpdemux2 libwebpmux3 \
+      liblcms2-2 libminizip1t64 libsnappy1v5 \
       build-essential file patchelf git ca-certificates \
     && rm -rf /var/lib/apt/lists/*
-# libevent (t64 name on trixie): QtWebEngine links libevent-2.1.so.7. The
-# bookworm x64 twin got it transitively, trixie-slim does not — install it
-# explicitly or PyInstaller cannot bundle it and the smoke test fails with
-# "libqtwebenginequickplugin.so: libevent-2.1.so.7: cannot open shared
-# object file" (#171, first real arm64 run 2026-12-24).
+# WebEngine runtime libs the trixie base does NOT pull transitively (the
+# bookworm x64 twin got them for free) — PyInstaller can only bundle what is
+# installed, and the smoke test fails on the first gap:
+#   libevent-2.1.so.7 / libwebp.so.7 / libwebpdemux.so.2 / libwebpmux.so.3 /
+#   liblcms2.so.2 / libminizip.so.1 / libsnappy.so.1
+# (DT_NEEDED list of the PySide6 aarch64 manylinux_2_39 wheel's
+# Qt6WebEngineCore + QtWebEngine plugins; #171, first real arm64 runs
+# 2026-12-24).
 
 WORKDIR /work
 COPY build/scripts/ build/scripts/
