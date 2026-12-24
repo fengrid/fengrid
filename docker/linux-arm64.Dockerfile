@@ -53,8 +53,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       libxcb-shape0 libxcb-cursor0 libxcb-icccm4 libxcb-util1 \
       libgbm1 libasound2 libpulse0 libpango-1.0-0 libcairo2 \
       libfontconfig1 libdbus-1-3 libegl1 libgl1 libglib2.0-0 \
+      libevent-2.1-7t64 \
       build-essential file patchelf git ca-certificates \
     && rm -rf /var/lib/apt/lists/*
+# libevent (t64 name on trixie): QtWebEngine links libevent-2.1.so.7. The
+# bookworm x64 twin got it transitively, trixie-slim does not — install it
+# explicitly or PyInstaller cannot bundle it and the smoke test fails with
+# "libqtwebenginequickplugin.so: libevent-2.1.so.7: cannot open shared
+# object file" (#171, first real arm64 run 2026-12-24).
 
 WORKDIR /work
 COPY build/scripts/ build/scripts/
