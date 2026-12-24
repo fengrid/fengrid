@@ -73,7 +73,7 @@ jobs:
       # uv on PATH; the linux rows build inside uv-based images that ship it
       - name: install uv (native rows)
         if: startsWith(matrix.target, 'windows') || startsWith(matrix.target, 'macos')
-        uses: astral-sh/setup-uv@v10
+        uses: astral-sh/setup-uv@v10.4.2 # pinned: the floating v10 major tag is missing upstream (#171)
 
       - name: build (docker — via buildx wrapper, arch-native, no QEMU)
         if: startsWith(matrix.target, 'linux')
@@ -132,7 +132,7 @@ jobs:
       # uv on PATH; the linux rows build inside uv-based images that ship it
       - name: install uv (native rows)
         if: startsWith(matrix.target, 'windows') || startsWith(matrix.target, 'macos')
-        uses: astral-sh/setup-uv@v10
+        uses: astral-sh/setup-uv@v10.4.2 # pinned: the floating v10 major tag is missing upstream (#171)
 
       - name: build (docker — via buildx wrapper, arch-native, no QEMU)
         if: startsWith(matrix.target, 'linux')
