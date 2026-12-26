@@ -14,7 +14,7 @@ testing begins.
 | linux-x64 | `docker/linux-x64.Dockerfile` | Docker (arch-native, no QEMU), via `build/scripts/build-docker-linux.sh` | `["self-hosted","docker","linux-x64"]` |
 | linux-arm64 | `docker/linux-arm64.Dockerfile` | Docker (arch-native, no QEMU), via `build/scripts/build-docker-linux.sh` | `["self-hosted","docker","linux-arm64"]` |
 | windows-x64 | `docker/windows-x64.Dockerfile` (draft) — **default CI path is the native script** | Windows host w/ Windows containers, or native `build-windows.ps1` | `["self-hosted","docker","windows-x64"]` |
-| windows-arm64 | `docker/windows-arm64.Dockerfile` — **intentional fail-fast stub** | fails at the PySide6 wheel probe (see below) | `["self-hosted","docker","windows-arm64"]` |
+| windows-arm64 | `docker/windows-arm64.Dockerfile` — stub for the *optional* containerized path | CI builds this target **natively** via `build-windows.ps1` on the hosted runner (wheels resolved, #175); the stub only fails the unused docker path | `["self-hosted","docker","windows-arm64"]` |
 | macos-x64 | `docker/macos-x64.Dockerfile` — **fail-fast stub** | native `build-macos.sh` (Docker cannot host macOS) | `["self-hosted","docker","macos-x64"]` |
 | macos-arm64 | `docker/macos-arm64.Dockerfile` — **fail-fast stub** | native `build-macos.sh` | `["self-hosted","docker","macos-arm64"]` |
 
@@ -38,11 +38,11 @@ testing begins.
   isolation). If Docker is unavailable there, the workflow still works: the
   Windows rows run `build/scripts/build-windows.ps1` natively, which produces
   the same artifact.
-- **Windows ARM64 wheels.** PySide6 does not publish Windows ARM64 wheels on
-  PyPI (verified 2026-10-18). The stub Dockerfile and the probe inside
-  `build-windows.ps1` both fail loudly with the recorded decision. Re-verify
-  wheel availability before enabling the target; options are documented in
-  `docs/architecture/0001-qt6-rewrite.md` (risks).
+- **Windows ARM64 wheels — RESOLVED (2026-12-26, #175).** PySide6 6.9.3
+  publishes Windows ARM64 wheels and CI builds the target natively
+  (`build-windows.ps1` on the windows-11-arm hosted runner). The stub
+  Dockerfile remains only for the optional containerized path. The import
+  probe in `build-windows.ps1` still guards regressions.
 
 ## The buildx wrapper (`build/scripts/build-docker-linux.sh`)
 

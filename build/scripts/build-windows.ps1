@@ -14,10 +14,10 @@
 # real run (PyInstaller/NSIS specifics noted inline).
 #
 #   - windows-x64: expected to work.
-#   - windows-arm64: EXPECTED TO FAIL at the PySide6 probe — PyPI does not
-#     publish windows-arm64 wheels (status verified 2026-10-18; re-verify
-#     before enabling). The probe below fails loudly with the decision
-#     recorded in docs/architecture/0001-qt6-rewrite.md (risks).
+#   - windows-arm64: PySide6 6.9.3 publishes win_arm64 wheels and the
+#     committed uv.lock carries them (re-pins the 2026-10-18 no-wheels
+#     decision; #175). The probe below still guards the import in case the
+#     story regresses.
 param(
     [Parameter(Mandatory = $true)]
     [ValidateSet("windows-x64", "windows-arm64")]
@@ -56,19 +56,17 @@ try {
     }
     . .\.venv\Scripts\Activate.ps1
 
-    # platform wheel probe — fail fast with the recorded decision (mirrors the
-    # probe in build-linux.sh)
-    try {
-        python -c "import PySide6"
-    } catch {
-        if ($Target -eq "windows-arm64") {
-            throw ("PySide6 wheels for windows-arm64 are not published on PyPI " +
-                   "(verified 2026-10-18; re-verify before enabling this target). " +
-                   "Options: build Qt/PySide from source, or ship the windows-x64 " +
-                   "build for Windows-on-ARM emulation. " +
-                   "See docs/architecture/0001-qt6-rewrite.md (risks).")
-        }
-        throw
+    # platform wheel probe — fail fast if the wheel story is broken (mirrors
+    # the probe in build-linux.sh). NOTE: Windows PowerShell 5.1 does NOT
+    # turn a native command's non-zero exit into a terminating error, so a
+    # try/catch here never fires — check $LASTEXITCODE explicitly.
+    python -c "import PySide6"
+    if ($LASTEXITCODE -ne 0) {
+        throw ("PySide6 import failed on $Target. win_arm64 wheels ARE published " +
+               "(PySide6 6.9.3+ and the committed uv.lock carry them; #175) — " +
+               "check that uv resolved the locked wheels for this platform " +
+               "(uv sync --frozen output) and that the runner's Python is arm64. " +
+               "See docs/architecture/0001-qt6-rewrite.md (risks).")
     }
     python -c "import PySide6, sys; print('PySide6', PySide6.__version__)"
 
