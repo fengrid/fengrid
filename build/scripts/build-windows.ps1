@@ -1,4 +1,4 @@
-# build-windows.ps1 — build Fengrid (Qt 6) for windows-x64 | windows-arm64.
+# build-windows.ps1 - build Fengrid (Qt 6) for windows-x64 | windows-arm64.
 #
 # Usage (PowerShell, on a Windows host):
 #   .\build-windows.ps1 -Target windows-x64
@@ -6,10 +6,10 @@
 #   $env:FENGRID_VARIANT = "prod" | "dev"    # default: prod; dev adds pytest/ruff
 #   $env:FENGRID_SMOKE   = "1"               # after PyInstaller, launch the frozen
 #                                            # binary offscreen and capture a
-#                                            # screenshot — fails the build if it
+#                                            # screenshot - fails the build if it
 #                                            # does not start
 #
-# Mirrors build-linux.sh (validated 2026-10-19, linux-x64). STATUS: skeleton —
+# Mirrors build-linux.sh (validated 2026-10-19, linux-x64). STATUS: skeleton -
 # not yet executed on a Windows runner. Expect flag-level adjustments the first
 # real run (PyInstaller/NSIS specifics noted inline).
 #
@@ -32,7 +32,7 @@ if ($VARIANT -notin @("prod", "dev")) { throw "unknown variant: $VARIANT (use pr
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $QtDir = Join-Path $Root "qt"
 $OutDir = Join-Path $QtDir "dist"
-# spec is REGENERATED on every run into build/pyinstaller/<target>-<variant> —
+# spec is REGENERATED on every run into build/pyinstaller/<target>-<variant> -
 # never committed (host-absolute paths in a checked-in spec are a landmine).
 $SpecDir = Join-Path $Root (Join-Path "build\pyinstaller" "$Target-$VARIANT")
 
@@ -56,21 +56,21 @@ try {
     }
     . .\.venv\Scripts\Activate.ps1
 
-    # platform wheel probe — fail fast if the wheel story is broken (mirrors
+    # platform wheel probe - fail fast if the wheel story is broken (mirrors
     # the probe in build-linux.sh). NOTE: Windows PowerShell 5.1 does NOT
     # turn a native command's non-zero exit into a terminating error, so a
-    # try/catch here never fires — check $LASTEXITCODE explicitly.
+    # try/catch here never fires - check $LASTEXITCODE explicitly.
     python -c "import PySide6"
     if ($LASTEXITCODE -ne 0) {
         throw ("PySide6 import failed on $Target. win_arm64 wheels ARE published " +
-               "(PySide6 6.9.3+ and the committed uv.lock carry them; #175) — " +
+               "(PySide6 6.9.3+ and the committed uv.lock carry them; #175) - " +
                "check that uv resolved the locked wheels for this platform " +
                "(uv sync --frozen output) and that the runner's Python is arm64. " +
                "See docs/architecture/0001-qt6-rewrite.md (risks).")
     }
     python -c "import PySide6, sys; print('PySide6', PySide6.__version__)"
 
-    # data bundle: every entry is optional at build time — a missing tree logs a
+    # data bundle: every entry is optional at build time - a missing tree logs a
     # warning and is skipped instead of aborting the build halfway through
     # PyInstaller (mirrors add_data in build-linux.sh; Windows separator is ';')
     $DataArgs = @()
