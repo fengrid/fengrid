@@ -1,0 +1,170 @@
+# fengrid-builds — Qt 6 build pipelines.
+#
+# Triggers:
+#   - push to `main` → prod variants (fengrid-prod-*)
+#   - push to `dev`  → dev variants (fengrid-dev-*, same code + QA toolchain)
+#   - workflow_dispatch (manual runs for pipeline testing; runs the prod job
+#     on whatever ref it is dispatched from)
+#
+# Runner contract (#171): GitHub-hosted runners. The repo is public, so
+# hosted minutes are free and no self-hosted runners need registering
+# (the repo had zero registered runners, so every run failed with nothing
+# to schedule). Per-target:
+#   - linux-x64: ubuntu-latest, builds inside containers via buildx,
+#     arch-native.
+#   - linux-arm64: ubuntu-24.04-arm hosted ARM runner — arch-native, no
+#     QEMU emulation (the docker wrapper forbids emulated builds).
+#   - windows-x64: windows-latest, native PowerShell script.
+#   - macos-arm64: macos-latest (Apple silicon), native script — Docker
+#     cannot host macOS images (Apple EULA).
+#   - macos-x64: macos-15-intel (current Intel hosted image), native script.
+#   - windows-arm64: windows-11-arm hosted ARM runner (public preview, free
+#     for public repos) — PySide6 6.9.3 publishes win_arm64 wheels and the
+#     committed uv.lock already carries them for every package (PySide6,
+#     shiboken6, Essentials, Addons, pyinstaller), re-pinning the 2026-10-18
+#     no-wheels decision (#175).
+#
+# Runner prerequisites: docker + buildx (linux rows — preinstalled on the
+# hosted images), uv (native rows — installed by the setup step below; the
+# docker rows get uv from their uv-based builder images), git.
+
+name: fengrid-builds
+
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fengrid-builds-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-builds:
+    # prod variants on main; workflow_dispatch is allowed on any ref so the
+    # pipeline can be tested from a feature branch (#171)
+    if: github.event_name == 'workflow_dispatch' || github.ref_name == 'main'
+    name: build prod (${{ matrix.target }})
+    runs-on: ${{ matrix.runs-on }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x64
+            runs-on: ubuntu-latest
+            artifact-path: build/linux-x64/fengrid-*.tar.gz
+          - target: linux-arm64
+            runs-on: ubuntu-24.04-arm
+            artifact-path: build/linux-arm64/fengrid-*.tar.gz
+          - target: windows-x64
+            runs-on: windows-latest
+            artifact-path: qt/dist/
+          - target: windows-arm64
+            runs-on: windows-11-arm
+            artifact-path: qt/dist/
+          - target: macos-x64
+            runs-on: macos-15-intel
+            artifact-path: qt/dist/
+          - target: macos-arm64
+            runs-on: macos-latest
+            artifact-path: qt/dist/
+    steps:
+      - uses: actions/checkout@v4
+
+      # native rows (windows/macos) run the build scripts directly and need
+      # uv on PATH; the linux rows build inside uv-based images that ship it
+      - name: install uv (native rows)
+        if: startsWith(matrix.target, 'windows') || startsWith(matrix.target, 'macos')
+        uses: astral-sh/setup-uv@v10.4.2 # pinned: the floating v10 major tag is missing upstream (#171)
+
+      - name: build (docker — via buildx wrapper, arch-native, no QEMU)
+        if: startsWith(matrix.target, 'linux')
+        env:
+          FENGRID_VARIANT: prod
+          OUTPUT: local
+        run: bash build/scripts/build-docker-linux.sh ${{ matrix.target }}
+
+      - name: build (native — windows)
+        if: startsWith(matrix.target, 'windows')
+        shell: powershell
+        env:
+          FENGRID_VARIANT: prod
+        run: build/scripts/build-windows.ps1 -Target ${{ matrix.target }}
+
+      - name: build (native — macos; docker cannot host macOS images)
+        if: startsWith(matrix.target, 'macos')
+        shell: bash
+        env:
+          FENGRID_VARIANT: prod
+        run: bash build/scripts/build-macos.sh ${{ matrix.target }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fengrid-prod-${{ matrix.target }}-${{ github.sha }}
+          path: ${{ matrix.artifact-path }}
+          if-no-files-found: error
+
+  dev-builds:
+    if: github.ref_name == 'dev'
+    name: build dev (${{ matrix.target }})
+    runs-on: ${{ matrix.runs-on }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x64
+            runs-on: ubuntu-latest
+            artifact-path: build/linux-x64/fengrid-*.tar.gz
+          - target: linux-arm64
+            runs-on: ubuntu-24.04-arm
+            artifact-path: build/linux-arm64/fengrid-*.tar.gz
+          - target: windows-x64
+            runs-on: windows-latest
+            artifact-path: qt/dist/
+          - target: windows-arm64
+            runs-on: windows-11-arm
+            artifact-path: qt/dist/
+          - target: macos-x64
+            runs-on: macos-15-intel
+            artifact-path: qt/dist/
+          - target: macos-arm64
+            runs-on: macos-latest
+            artifact-path: qt/dist/
+    steps:
+      - uses: actions/checkout@v4
+
+      # native rows (windows/macos) run the build scripts directly and need
+      # uv on PATH; the linux rows build inside uv-based images that ship it
+      - name: install uv (native rows)
+        if: startsWith(matrix.target, 'windows') || startsWith(matrix.target, 'macos')
+        uses: astral-sh/setup-uv@v10.4.2 # pinned: the floating v10 major tag is missing upstream (#171)
+
+      - name: build (docker — via buildx wrapper, arch-native, no QEMU)
+        if: startsWith(matrix.target, 'linux')
+        env:
+          FENGRID_VARIANT: dev
+          OUTPUT: local
+        run: bash build/scripts/build-docker-linux.sh ${{ matrix.target }}
+
+      - name: build (native — windows)
+        if: startsWith(matrix.target, 'windows')
+        shell: powershell
+        env:
+          FENGRID_VARIANT: dev
+        run: build/scripts/build-windows.ps1 -Target ${{ matrix.target }}
+
+      - name: build (native — macos; docker cannot host macOS images)
+        if: startsWith(matrix.target, 'macos')
+        shell: bash
+        env:
+          FENGRID_VARIANT: dev
+        run: bash build/scripts/build-macos.sh ${{ matrix.target }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fengrid-dev-${{ matrix.target }}-${{ github.sha }}
+          path: ${{ matrix.artifact-path }}
+          if-no-files-found: error
