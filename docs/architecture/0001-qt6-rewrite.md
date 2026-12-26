@@ -269,7 +269,7 @@ original Bebas Neue brief is superseded — open question #5 in the review).
 
 | Risk | Severity | Mitigation |
 |---|---|---|
-| PySide6 Windows ARM64 wheels unavailable on PyPI | Medium (one target) | Fail-fast probe in `build-windows.ps1` + stub Dockerfile with explanatory error; ship x64 for Win11-on-ARM emulation meanwhile; re-verify wheel status at M6 |
+| PySide6 Windows ARM64 wheels | ~~Medium (one target)~~ RESOLVED | RESOLVED 2026-12-26 (#175): PySide6 6.9.3 publishes win_arm64 wheels and the committed uv.lock carries them for every package; `windows-11-arm` hosted row builds the target. The import probe in `build-windows.ps1` still guards regressions.
 | QtWebEngine adds ~150–250 MB per bundle; LGPL obligations (dynamic linking, license texts, source offer) | Medium | Accepted with open eyes; compliance checklist in §14; strip unused locales/resources at package time |
 | macOS cannot be built inside Docker (Apple EULA; no macOS base images) | Low (process) | Native scripts on macOS runners; Dockerfiles for macOS are fail-fast stubs; workflow already routes around it |
 | QML performance at six-figure asset counts | Medium | Virtualized GridView + `cacheBuffer` tuning, disk thumbnail cache, provider-side pagination; tested against a 100k synthetic index in M1 |
@@ -305,8 +305,9 @@ original Bebas Neue brief is superseded — open question #5 in the review).
 RESOLVED 2026-10-19 (details in `docs/review/2026-current-state-review.md`
 §4.1): webshare-in-v1 → dropped from Qt v1; `.xpm` → kept via the optional
 ImageMagick fallback; IDE-binding parity → flexible, recorded in
-`0002-editor-bindings.md`; Windows ARM64 → deferred (fail-fast stub stands);
-heading font → Bebas Neue confirmed by the user (TTF bundled, OFL license).
+`0002-editor-bindings.md`; Windows ARM64 → deferred at the time, RESOLVED
+2026-12-26 — win_arm64 wheels published (#175, §13); heading font → Bebas
+Neue confirmed by the user (TTF bundled, OFL license).
 
 ## 17. Validation record
 

@@ -18,9 +18,11 @@
 #   - macos-arm64: macos-latest (Apple silicon), native script — Docker
 #     cannot host macOS images (Apple EULA).
 #   - macos-x64: macos-15-intel (current Intel hosted image), native script.
-#   - windows-arm64: NOT BUILT — PySide6 publishes no windows-arm64 wheels
-#     (verified 2026-10-18); the wheel probe fails fast by design. A hosted
-#     row would only burn a run to fail.
+#   - windows-arm64: windows-11-arm hosted ARM runner (public preview, free
+#     for public repos) — PySide6 6.9.3 publishes win_arm64 wheels and the
+#     committed uv.lock already carries them for every package (PySide6,
+#     shiboken6, Essentials, Addons, pyinstaller), re-pinning the 2026-10-18
+#     no-wheels decision (#175).
 #
 # Runner prerequisites: docker + buildx (linux rows — preinstalled on the
 # hosted images), uv (native rows — installed by the setup step below; the
@@ -59,6 +61,9 @@ jobs:
             artifact-path: build/linux-arm64/fengrid-*.tar.gz
           - target: windows-x64
             runs-on: windows-latest
+            artifact-path: qt/dist/
+          - target: windows-arm64
+            runs-on: windows-11-arm
             artifact-path: qt/dist/
           - target: macos-x64
             runs-on: macos-15-intel
@@ -118,6 +123,9 @@ jobs:
             artifact-path: build/linux-arm64/fengrid-*.tar.gz
           - target: windows-x64
             runs-on: windows-latest
+            artifact-path: qt/dist/
+          - target: windows-arm64
+            runs-on: windows-11-arm
             artifact-path: qt/dist/
           - target: macos-x64
             runs-on: macos-15-intel
