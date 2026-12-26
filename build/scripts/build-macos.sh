@@ -15,7 +15,7 @@
 #                               notarization is a manual/post step — see
 #                               macos/README.md)
 #
-# DRAFT (2026-10-18): not yet executed.
+# First validated 2026-12-24 on the hosted CI runners (issue #171).
 set -euo pipefail
 
 CLEAN=0
@@ -88,5 +88,8 @@ if [ -n "${MAC_CODESIGN_ID:-}" ]; then
         || echo "WARNING: codesign failed — shipping unsigned (Gatekeeper will warn)" >&2
 fi
 
-zip -q -r "$OUT_DIR/fengrid-${VARIANT}-${TARGET}.zip" fengrid -x '*.DS_Store'
+# zip from OUT_DIR so the archive root is the app bundle itself and the
+# path actually exists — from $QT_DIR the bare name resolves to qt/fengrid
+# (never created; the first CI run failed with "zip error: Nothing to do!")
+(cd "$OUT_DIR" && zip -q -r "fengrid-${VARIANT}-${TARGET}.zip" fengrid -x '*.DS_Store')
 echo "artifact: $OUT_DIR/fengrid-${VARIANT}-${TARGET}.zip"
