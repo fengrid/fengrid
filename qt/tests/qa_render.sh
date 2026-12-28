@@ -13,7 +13,22 @@ DELAY="${FENGRID_QA_DELAY:-5000}"
 fail=0
 
 echo "== pytest =="
-"$PY" -m pytest -q || fail=1
+# Watchdog (#172): pytest-timeout (ini default: 120 s/test, thread method)
+# dumps all thread stacks naming a hung test. The outer `timeout` is the
+# belt-and-braces guard for a stall the watchdog itself cannot fire in
+# (e.g. the hang happens before pytest even starts). 1800 s = 15x the
+# gate's normal full-suite runtime; a hit means the run was EATEN, not slow.
+t0=$(date +%s)
+timeout -k 30 1800 "$PY" -m pytest -q || {
+    rc=$?
+    if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
+        echo "pytest KILLED by gate watchdog after $(( $(date +%s) - t0 ))s" \
+            "(exit $rc) — check the last '-- Timeout --' dump above for the hung test;" \
+            "if none printed, rerun with: .venv/bin/python -m pytest -v --tb=short"
+    fi
+    fail=1
+}
+echo "pytest: $(( $(date +%s) - t0 ))s"
 
 for theme in dark light; do
     log="/tmp/fengrid-qa-$theme.log"

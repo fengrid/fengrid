@@ -39,10 +39,19 @@ fengrid = "fengrid.__main__:main"
 #   local dev     : uv sync
 [dependency-groups]
 build = ["pyinstaller>=6.10,<7"]
-dev = ["pytest>=8.3", "ruff>=0.8"]
+# pytest-timeout (#172): the QA gate once stalled 30+ min with zero I/O — a
+# test waiting forever on something that never arrives. A per-test watchdog
+# turns that into a stack dump naming the test within 120 s, every run.
+dev = ["pytest>=8.3", "pytest-timeout>=2.3", "ruff>=0.8"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Watchdog defaults (#172): a test exceeding the budget is cancelled with a
+# stack dump of ALL threads naming the hung test, instead of a silent 30-min
+# stall. Thread method works through C-extension calls that a signal-based
+# cancel cannot unwind.
+timeout = 120
+timeout_method = "thread"
